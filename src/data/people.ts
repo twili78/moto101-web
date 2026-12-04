@@ -24,10 +24,10 @@ export const hosts: Person[] = [
   {
     slug: 'koray-aydogmus',
     name: 'Koray Aydoğmuş',
-    note: { tr: 'Sunucu · Kurucu ortak', en: 'Co-host · Co-founder' },
+    note: { tr: 'Sunucu', en: 'Co-host' },
     bio: {
-      tr: 'Moto 101\'in kurucu ortağı ve sunucusu. Her bölümde sohbeti yönetiyor ve izleyicinin aklındaki soruları masaya getiriyor.',
-      en: 'Co-founder and co-host of Moto 101. He steers each conversation and puts the audience\'s questions on the table.',
+      tr: 'Moto 101\'in sunucusu. Her bölümde sohbeti yönetiyor ve izleyicinin aklındaki soruları masaya getiriyor.',
+      en: 'Co-host of Moto 101. He steers each conversation and puts the audience\'s questions on the table.',
     },
     photoFrom: 'T9VCN18v7Jg',
   },
