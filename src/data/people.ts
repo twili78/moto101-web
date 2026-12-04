@@ -30,6 +30,7 @@ export const hosts: Person[] = [
       en: 'Co-host of Moto 101. He steers each conversation and puts the audience\'s questions on the table.',
     },
     photoFrom: 'T9VCN18v7Jg',
+    links: [{ label: 'Instagram', href: 'https://www.instagram.com/korayaydogmus/' }],
   },
 ];
 
