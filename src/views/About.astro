@@ -1,9 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import { hosts } from '../data/people';
-import { site } from '../data/site';
+import { site, stats, archiveTop } from '../data/site';
 import { ytThumb } from '../data/episodes';
-import { routes, ui, type Lang } from '../i18n';
+import { routes, ui, fmtNum, fmtCompact, type Lang } from '../i18n';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = ui[lang];
@@ -36,6 +36,26 @@ const format = tr ? [
   <section class="section">
     <div class="wrap format">
       {format.map(([h, p], i) => <div><span class="n">{i + 1}</span><h2>{h}</h2><p>{p}</p></div>)}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap history">
+      <div>
+        <span class="eyebrow">{tr ? `${stats.since}'den bugüne` : `${stats.since} to today`}</span>
+        <h2>{tr ? 'KONTRA Online\'dan Moto 101\'e' : 'From KONTRA Online to Moto 101'}</h2>
+        <p>{tr
+          ? `Bu kanal ${stats.since}'de KONTRA Online adıyla yayına başladı. Test sürüşleri, motosiklet incelemeleri, fuar haberleri, eğitim ve bakım videoları, uzun yol sohbetleri... Eylül 2026'da format yenilendi ve kanal Moto 101 adını aldı: her bölüm bir kaza analiziyle açılan haftalık bir sohbet programı.`
+          : `This channel went live in ${stats.since} as KONTRA Online: test rides, reviews, show coverage, training and maintenance videos, touring talk. In September 2026 the format was relaunched as Moto 101, a weekly talk show where every episode opens with a crash breakdown.`}</p>
+        <p class="muted">{tr
+          ? `Bugüne kadar ${stats.videoCount} video, ${fmtCompact(stats.lifetimeViews, lang)} izlenme ve ${fmtCompact(stats.lifetimeWatchHours, lang)} saat izlenme süresi.`
+          : `${stats.videoCount} videos, ${fmtCompact(stats.lifetimeViews, lang)} views and ${fmtCompact(stats.lifetimeWatchHours, lang)} hours watched so far.`}</p>
+      </div>
+      <ol class="top">
+        {archiveTop.slice(0, 4).map((v) => (
+          <li><a href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noopener"><span>{v.title}</span><b>{fmtNum(v.views, lang)}</b></a></li>
+        ))}
+      </ol>
     </div>
   </section>
 
@@ -73,6 +93,13 @@ const format = tr ? [
   .host h3 { font-size: 1.5rem; font-weight: 800; margin-bottom: .2em; }
   .note { color: var(--red); font-weight: 600; }
   .host a { color: var(--red); font-weight: 650; text-decoration: none; }
+  .history { display: grid; grid-template-columns: 1.2fr 1fr; gap: 48px; align-items: center; }
+  .history p { color: #d2d2d6; }
+  .top { list-style: none; padding: 0; margin: 0; counter-reset: r; }
+  .top a { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); text-decoration: none; }
+  .top a:hover span { color: var(--red); }
+  .top b { font-family: var(--font-display); font-style: italic; font-size: 1.2rem; white-space: nowrap; }
+  @media (max-width: 820px) { .history { grid-template-columns: 1fr; } }
   .ctas { display: flex; gap: 12px; margin-top: 30px; flex-wrap: wrap; }
   @media (max-width: 820px) { .format { grid-template-columns: 1fr; } }
 </style>

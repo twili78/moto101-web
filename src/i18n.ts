@@ -119,3 +119,10 @@ export const fmtDate = (iso: string, lang: Lang) =>
   });
 
 export const fmtNum = (n: number, lang: Lang) => n.toLocaleString(lang === 'tr' ? 'tr-TR' : 'en-GB');
+
+// Kısa rakam biçimi: 1,25 Mn / 102 bin (TR), 1.25M / 102K (EN)
+export const fmtCompact = (n: number, lang: Lang, digits = 0) => {
+  const [v, u] = n >= 1e6 ? [Math.floor(n / 1e4) / 100, lang === 'tr' ? ' Mn' : 'M'] : n >= 1e4 ? [Math.floor(n / 1e3), lang === 'tr' ? ' bin' : 'K'] : [n, ''];
+  const d = n >= 1e6 ? 2 : digits;
+  return v.toLocaleString(lang === 'tr' ? 'tr-TR' : 'en-GB', { maximumFractionDigits: d, minimumFractionDigits: n >= 1e6 ? 2 : 0 }) + u;
+};

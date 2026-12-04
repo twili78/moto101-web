@@ -4,8 +4,8 @@ import EpisodeCard from '../components/EpisodeCard.astro';
 import CrashCard from '../components/CrashCard.astro';
 import { episodes, ytThumb, fmtDuration } from '../data/episodes';
 import { hosts, guests } from '../data/people';
-import { site, stats } from '../data/site';
-import { routes, episodePath, ui, fmtDate, fmtNum, type Lang } from '../i18n';
+import { site, stats, archiveTop } from '../data/site';
+import { routes, episodePath, ui, fmtDate, fmtNum, fmtCompact, type Lang } from '../i18n';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -58,12 +58,19 @@ const jsonLd = {
     </div>
   </section>
 
-  <section class="statbar" aria-label={lang === 'tr' ? 'Kanal rakamları' : 'Channel numbers'}>
-    <div class="wrap stats">
-      <div><strong>{fmtNum(stats.subscribers, lang)}</strong><span>{lang === 'tr' ? 'YouTube abonesi' : 'YouTube subscribers'}</span></div>
-      <div><strong>{lang === 'tr' ? `${(stats.totalViews / 1e6).toFixed(1).replace('.', ',')} Mn+` : `${(stats.totalViews / 1e6).toFixed(1)}M+`}</strong><span>{lang === 'tr' ? 'toplam izlenme' : 'total views'}</span></div>
-      <div><strong>{episodes.filter((e) => e.crash).length}</strong><span>{lang === 'tr' ? 'kaza analizi' : 'crash breakdowns'}</span></div>
-      <div><strong>{guests.length}</strong><span>{lang === 'tr' ? 'konuk' : 'guests'}</span></div>
+  <section class="statbar" aria-labelledby="stat-h">
+    <div class="wrap">
+      <h2 id="stat-h" class="stat-title">{lang === 'tr' ? `${stats.since}'den bu yana` : `Since ${stats.since}`}</h2>
+      <div class="stats">
+        <div><strong>{fmtCompact(stats.lifetimeViews, lang)}</strong><span>{lang === 'tr' ? 'izlenme' : 'views'}</span></div>
+        <div><strong>{fmtCompact(stats.lifetimeWatchHours, lang)}</strong><span>{lang === 'tr' ? 'saat izlenme süresi' : 'hours watched'}</span></div>
+        <div><strong>{fmtCompact(Math.floor(stats.lifetimeLikes / 1000) * 1000, lang)}+</strong><span>{lang === 'tr' ? 'beğeni' : 'likes'}</span></div>
+        <div><strong>{stats.videoCount}</strong><span>{lang === 'tr' ? 'video' : 'videos'}</span></div>
+        <div><strong>{fmtNum(stats.subscribers, lang)}</strong><span>{lang === 'tr' ? 'abone' : 'subscribers'}</span></div>
+      </div>
+      <p class="stat-src">{lang === 'tr'
+        ? `KONTRA Online dönemi dahil kanalın tüm geçmişi. Kaynak: YouTube Studio, ${fmtDate(stats.asOf, lang)}.`
+        : `The channel's full history, including the KONTRA Online years. Source: YouTube Studio, ${fmtDate(stats.asOf, lang)}.`}</p>
     </div>
   </section>
 
@@ -91,6 +98,30 @@ const jsonLd = {
       <div class="grid">
         {crashes.map((ep) => <CrashCard ep={ep} lang={lang} />)}
       </div>
+    </div>
+  </section>
+
+  <section class="section archive">
+    <div class="wrap">
+      <div class="head-row">
+        <div>
+          <span class="eyebrow">{lang === 'tr' ? 'KONTRA Online arşivi' : 'From the KONTRA Online archive'}</span>
+          <h2>{lang === 'tr' ? 'Kanalın en çok izlenenleri' : 'Most-watched on the channel'}</h2>
+        </div>
+        <a href={site.youtube + '/videos?view=0&sort=p'} class="more" target="_blank" rel="noopener">{lang === 'tr' ? 'YouTube\'da tümü' : 'All on YouTube'} →</a>
+      </div>
+      <p class="lead arch-lead">{lang === 'tr'
+        ? 'Moto 101\'den önce bu kanal KONTRA Online adıyla test sürüşleri, incelemeler, eğitim ve bakım videoları yayınlıyordu. O dönemin videoları bugün de izlenmeye devam ediyor.'
+        : 'Before Moto 101, this channel ran as KONTRA Online, publishing test rides, reviews, training and maintenance videos that are still being watched today.'}</p>
+      <ol class="arch">
+        {archiveTop.map((v, i) => (
+          <li><a href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noopener">
+            <span class="rank">{i + 1}</span>
+            <img src={`https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`} alt="" loading="lazy" width="320" height="180" />
+            <span class="t"><b>{v.title}</b><small>{fmtNum(v.views, lang)} {lang === 'tr' ? 'izlenme' : 'views'} · {v.year}</small></span>
+          </a></li>
+        ))}
+      </ol>
     </div>
   </section>
 
@@ -137,12 +168,23 @@ const jsonLd = {
   .latest-body { padding: 18px 22px 22px; }
   .latest-body h2 { font-size: clamp(1.2rem, 2.2vw, 1.55rem); margin: 0; font-style: normal; font-weight: 600; font-family: var(--font-body); line-height: 1.3; }
 
-  .statbar { background: var(--bg-2); border-bottom: 1px solid var(--line); }
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); }
-  .stats div { padding: 22px 10px; text-align: center; border-left: 1px solid var(--line); }
-  .stats div:first-child { border-left: 0; }
-  .stats strong { display: block; font-family: var(--font-display); font-style: italic; font-weight: 800; font-size: clamp(1.5rem, 3vw, 2.2rem); line-height: 1.1; }
-  .stats span { color: var(--muted); font-size: .85rem; }
+  .statbar { background: var(--bg-2); border-bottom: 1px solid var(--line); padding: 34px 0 26px; }
+  .stat-title { font-size: 1rem; text-transform: uppercase; letter-spacing: .08em; color: var(--red); margin-bottom: 14px; }
+  .stats { display: grid; grid-template-columns: repeat(5, 1fr); }
+  .stats div { padding: 8px 12px; border-left: 1px solid var(--line); }
+  .stats div:first-child { border-left: 0; padding-left: 0; }
+  .stats strong { display: block; font-family: var(--font-display); font-style: italic; font-weight: 800; font-size: clamp(2rem, 4.4vw, 3.4rem); line-height: 1.05; }
+  .stats span { color: #c9c9ce; font-size: .95rem; }
+  .stat-src { color: var(--muted); font-size: .8rem; margin: 16px 0 0; }
+
+  .arch-lead { margin-bottom: 26px; }
+  .arch { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
+  .arch a { display: grid; grid-template-columns: 34px 128px 1fr; gap: 14px; align-items: center; text-decoration: none; padding: 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-2); }
+  .arch a:hover { border-color: #5a5a5f; }
+  .rank { font-family: var(--font-display); font-style: italic; font-weight: 800; font-size: 1.6rem; color: var(--red); text-align: center; }
+  .arch img { aspect-ratio: 16/9; object-fit: cover; border-radius: 6px; width: 128px; }
+  .t b { display: block; font-weight: 600; font-size: .95rem; line-height: 1.35; }
+  .t small { color: var(--muted); font-size: .85rem; }
 
   .head-row { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 26px; flex-wrap: wrap; }
   .head-row h2 { margin: 0; }
@@ -164,9 +206,9 @@ const jsonLd = {
 
   @media (max-width: 900px) {
     .hero-grid, .hosts { grid-template-columns: 1fr; }
-    .stats { grid-template-columns: repeat(2, 1fr); }
-    .stats div:nth-child(3) { border-left: 0; }
-    .stats div:nth-child(n+3) { border-top: 1px solid var(--line); }
+    .stats { grid-template-columns: repeat(2, 1fr); row-gap: 14px; }
+    .stats div { border-left: 0; padding-left: 0; }
+    .stats div:last-child { grid-column: 1 / -1; }
   }
   @media (max-width: 520px) { .faces { grid-template-columns: repeat(2, 1fr); } }
 </style>

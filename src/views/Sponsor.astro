@@ -1,8 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
-import { site, stats } from '../data/site';
+import { site, stats, archiveTop } from '../data/site';
 import { episodes } from '../data/episodes';
-import { routes, ui, fmtNum, fmtDate, type Lang } from '../i18n';
+import { routes, ui, fmtNum, fmtDate, fmtCompact, type Lang } from '../i18n';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = ui[lang];
@@ -14,11 +14,19 @@ const desc = tr
 const mm = Math.floor(stats.avgViewSec28 / 60), ss = stats.avgViewSec28 % 60;
 const mail = `mailto:${site.email}?subject=${encodeURIComponent(tr ? 'Moto 101 sponsorluk talebi' : 'Moto 101 sponsorship enquiry')}`;
 
+const kpisLife = [
+  { v: fmtCompact(stats.lifetimeViews, lang), l: tr ? 'toplam izlenme' : 'total views' },
+  { v: fmtCompact(stats.lifetimeWatchHours, lang), l: tr ? 'saat izlenme süresi' : 'hours watched' },
+  { v: fmtNum(stats.lifetimeLikes, lang), l: tr ? 'beğeni' : 'likes' },
+  { v: fmtNum(stats.lifetimeShares, lang), l: tr ? 'paylaşım' : 'shares' },
+  { v: String(stats.videoCount), l: tr ? 'video' : 'videos' },
+  { v: fmtNum(stats.subscribers, lang), l: tr ? 'abone' : 'subscribers' },
+];
 const kpis = [
-  { v: fmtNum(stats.subscribers, lang), l: tr ? 'YouTube abonesi' : 'YouTube subscribers' },
-  { v: fmtNum(stats.views28, lang), l: tr ? 'izlenme, son 28 gün' : 'views, last 28 days' },
-  { v: fmtNum(stats.watchHours28, lang), l: tr ? 'saat izlenme, son 28 gün' : 'hours watched, last 28 days' },
+  { v: fmtNum(stats.views28, lang), l: tr ? 'izlenme' : 'views' },
+  { v: fmtNum(stats.watchHours28, lang), l: tr ? 'saat izlenme süresi' : 'hours watched' },
   { v: `${mm}:${String(ss).padStart(2, '0')}`, l: tr ? 'ortalama izlenme süresi' : 'average view duration' },
+  { v: `+${fmtNum(stats.subsGained28, lang)}`, l: tr ? 'yeni abone' : 'new subscribers' },
 ];
 
 const packages = tr ? [
@@ -57,12 +65,21 @@ const rules = tr ? [
   <section class="section">
     <div class="wrap">
       <h2>{tr ? 'Rakamlar' : 'The numbers'}</h2>
+      <h3 class="kh">{tr ? `Kanalın tüm geçmişi (${stats.since}'den bu yana)` : `All time (since ${stats.since})`}</h3>
+      <div class="kpis six">
+        {kpisLife.map((k) => <div class="kpi"><strong>{k.v}</strong><span>{k.l}</span></div>)}
+      </div>
+      <p class="muted src">{tr
+        ? `Kanal ${stats.since}'de KONTRA Online adıyla açıldı; test sürüşleri, incelemeler ve eğitim videolarıyla büyüdü. Bu dönemin en çok izlenen videosu ${archiveTop[0].title} (${fmtNum(archiveTop[0].views, lang)} izlenme). Eylül 2026'dan bu yana Moto 101 adıyla yayında.`
+        : `The channel launched in ${stats.since} as KONTRA Online and grew with test rides, reviews and training videos; its most-watched video, ${archiveTop[0].title}, has ${fmtNum(archiveTop[0].views, lang)} views. It has been Moto 101 since September 2026.`}</p>
+
+      <h3 class="kh">{tr ? 'Son 28 gün' : 'Last 28 days'}</h3>
       <div class="kpis">
         {kpis.map((k) => <div class="kpi"><strong>{k.v}</strong><span>{k.l}</span></div>)}
       </div>
       <p class="muted src">{tr
-        ? `Kaynak: YouTube Studio, ${fmtDate(stats.asOf, lang)}. Yeni sezon Eylül 2026'da başladı; 1 Eylül'den bu yana +${fmtNum(stats.seasonSubs, lang)} abone ve +${fmtNum(stats.seasonViews, lang)} izlenme. ${episodes.length} uzun bölüm yayınlandı.`
-        : `Source: YouTube Studio, ${fmtDate(stats.asOf, lang)}. The new season started in September 2026; since 1 September, +${fmtNum(stats.seasonSubs, lang)} subscribers and +${fmtNum(stats.seasonViews, lang)} views across ${episodes.length} full episodes.`}</p>
+        ? `Kaynak: YouTube Studio, ${fmtDate(stats.asOf, lang)}. Yeni sezonda (1 Eylül'den bu yana) +${fmtNum(stats.seasonSubs, lang)} abone ve +${fmtNum(stats.seasonViews, lang)} izlenme.`
+        : `Source: YouTube Studio, ${fmtDate(stats.asOf, lang)}. New season (since 1 September): +${fmtNum(stats.seasonSubs, lang)} subscribers and +${fmtNum(stats.seasonViews, lang)} views.`}</p>
     </div>
   </section>
 
@@ -123,7 +140,9 @@ const rules = tr ? [
   .kpi { background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; border-top: 3px solid var(--red); }
   .kpi strong { display: block; font-family: var(--font-display); font-style: italic; font-weight: 800; font-size: clamp(1.7rem, 3.5vw, 2.4rem); line-height: 1.1; }
   .kpi span { color: var(--muted); font-size: .9rem; }
-  .src { font-size: .85rem; margin-top: 16px; }
+  .src { font-size: .85rem; margin-top: 16px; max-width: 80ch; }
+  .kh { font-family: var(--font-display); font-size: .9rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 28px 0 12px; }
+  .kpis.six { grid-template-columns: repeat(3, 1fr); }
 
   .audience { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
   .facts { list-style: none; padding: 0; margin: 0 0 18px; }
@@ -148,7 +167,7 @@ const rules = tr ? [
   .cta .btn { align-self: flex-start; text-transform: none; }
 
   @media (max-width: 860px) {
-    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .kpis, .kpis.six { grid-template-columns: repeat(2, 1fr); }
     .audience, .rules { grid-template-columns: 1fr; }
   }
 </style>

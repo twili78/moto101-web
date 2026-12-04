@@ -13,6 +13,14 @@ export const site = {
 
 export const stats = {
   asOf: '2026-12-04',
+  // Kanalın tüm geçmişi (31 Ağustos 2017'den bu yana; KONTRA Online dönemi dahil)
+  since: 2017,
+  lifetimeViews: 1255083,
+  lifetimeWatchHours: 102146,
+  lifetimeLikes: 20499,
+  lifetimeComments: 2299,
+  lifetimeShares: 4694,
+  videoCount: 144,
   subscribers: 7640,
   totalViews: 1226416,
   // Son 28 gün (6 Kas – 3 Ara 2026)
@@ -35,3 +43,13 @@ export const stats = {
   ],
   topCountries: { tr: 'Türkiye, ardından Almanya', en: 'Turkey, then Germany' },
 };
+
+// KONTRA Online döneminden en çok izlenen videolar (izlenmeler 4 Aralık 2026)
+export const archiveTop = [
+  { id: 'S6JU3UF1kDk', title: 'Yamaha TMAX 560 Test Sürüşü ve İnceleme', views: 171194, year: 2021 },
+  { id: '5mOj5D1qglQ', title: 'Hero X-Pulse 200 T | Test ve İnceleme', views: 85592, year: 2019 },
+  { id: '2oUHBznKYGs', title: 'Benelli TRK 251 / TRK 502 İnceleme ve Test Sürüşü', views: 85591, year: 2019 },
+  { id: 'a-BEtCP1A1E', title: 'Brixton BX 125 X Test', views: 54213, year: 2018 },
+  { id: 'Ge1gIDbQ7sY', title: 'Motosiklet Lastiği Nasıl Sökülür?', views: 52693, year: 2018 },
+  { id: 'mtIDs0KXQX4', title: 'Hakimiyet Eğitimi Nedir?', views: 36844, year: 2018 },
+];
