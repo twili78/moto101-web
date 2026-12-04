@@ -1,0 +1,154 @@
+---
+import Base from '../layouts/Base.astro';
+import { site, stats } from '../data/site';
+import { episodes } from '../data/episodes';
+import { routes, ui, fmtNum, fmtDate, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const tr = lang === 'tr';
+const title = tr ? 'Sponsorluk ve iş birlikleri' : 'Sponsorship and partnerships';
+const desc = tr
+  ? 'Moto 101 ile motosikleti ciddiye alan, 25–54 yaş arası sürücülere ulaşın. Bölüm sponsorluğu, ürün segmenti, Shorts ve sezon ortaklığı.'
+  : 'Reach serious riders aged 25–54 with Moto 101: episode sponsorship, product segments, Shorts and season partnerships.';
+const mm = Math.floor(stats.avgViewSec28 / 60), ss = stats.avgViewSec28 % 60;
+const mail = `mailto:${site.email}?subject=${encodeURIComponent(tr ? 'Moto 101 sponsorluk talebi' : 'Moto 101 sponsorship enquiry')}`;
+
+const kpis = [
+  { v: fmtNum(stats.subscribers, lang), l: tr ? 'YouTube abonesi' : 'YouTube subscribers' },
+  { v: fmtNum(stats.views28, lang), l: tr ? 'izlenme, son 28 gün' : 'views, last 28 days' },
+  { v: fmtNum(stats.watchHours28, lang), l: tr ? 'saat izlenme, son 28 gün' : 'hours watched, last 28 days' },
+  { v: `${mm}:${String(ss).padStart(2, '0')}`, l: tr ? 'ortalama izlenme süresi' : 'average view duration' },
+];
+
+const packages = tr ? [
+  { h: 'Bölüm sponsorluğu', p: 'Bölümün açılışında ve kapanışında marka anması, video açıklamasında bağlantı ve sabitlenmiş yorum. Kaza analizi ve sohbetin akışını bozmadan, doğal bir yerleşimle.' },
+  { h: 'Ürün ve ekipman segmenti', p: 'Ürünün bölüm içinde, gerçek kullanım üzerinden konuşulması. Değerlendirme eğitmen gözüyle ve dürüstçe yapılır; olumlu yorum garantisi verilmez. İzleyicinin güveni bu sayede korunur.' },
+  { h: 'Shorts ve Reels', p: 'Bölümden üretilen kısa videolarla YouTube Shorts ve Instagram\'da ek erişim. Her hafta birden fazla kısa video yayınlanıyor.' },
+  { h: 'Sezon ortaklığı', p: 'Birden fazla bölüme yayılan iş birliği: kış sürüşü, ekipman ya da uzun yol gibi bir konu etrafında özel seri, etkinlik veya yarışma.' },
+] : [
+  { h: 'Episode sponsorship', p: 'Brand mention at the start and end of an episode, a link in the description and a pinned comment, placed naturally so it doesn\'t break the crash analysis or the conversation.' },
+  { h: 'Product and gear segment', p: 'Your product discussed in the episode through real use. The assessment is honest and made from an instructor\'s point of view; a positive verdict is never guaranteed. That is what keeps the audience\'s trust.' },
+  { h: 'Shorts and Reels', p: 'Extra reach through short videos cut from the episode for YouTube Shorts and Instagram. Several Shorts go out every week.' },
+  { h: 'Season partnership', p: 'A collaboration across several episodes: a themed series, event or giveaway around winter riding, gear or touring.' },
+];
+const rules = tr ? [
+  'Bütün reklam ve iş birliği içerikleri açıkça işaretlenir (#reklam).',
+  'Güvenli sürüş mesajıyla çelişen içerik yapılmaz; ekipmansız ya da trafikte riskli sürüş gösterilmez.',
+  'Ürün yorumları bağımsızdır; metin onaya sunulmaz, bilgi doğruluğu için ön kontrol yapılabilir.',
+] : [
+  'All paid and partner content is clearly labelled as advertising.',
+  'Nothing that contradicts the safe-riding message: no riding without gear, no risky riding in traffic.',
+  'Product opinions are independent. Scripts are not submitted for approval, though facts can be checked beforehand.',
+];
+---
+<Base lang={lang} title={title} description={desc} alt={routes.sponsor} active="sponsor">
+  <header class="page-head">
+    <div class="wrap">
+      <div class="ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <h1>{title}</h1>
+      <p class="lead">{tr
+        ? 'Moto 101 bir eğlence kanalı değil; izleyicisi sürüşünü geliştirmek, doğru ekipmanı seçmek ve kazalardan ders çıkarmak için izliyor. Markanızı bu kitleye, bu güven ortamında tanıtın.'
+        : 'Moto 101 isn\'t entertainment for its own sake: viewers watch to ride better, choose the right gear and learn from crashes. Put your brand in front of that audience, in that atmosphere of trust.'}</p>
+      <a class="btn" href={mail}>{t.contactUs}</a>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>{tr ? 'Rakamlar' : 'The numbers'}</h2>
+      <div class="kpis">
+        {kpis.map((k) => <div class="kpi"><strong>{k.v}</strong><span>{k.l}</span></div>)}
+      </div>
+      <p class="muted src">{tr
+        ? `Kaynak: YouTube Studio, ${fmtDate(stats.asOf, lang)}. Yeni sezon Eylül 2026'da başladı; 1 Eylül'den bu yana +${fmtNum(stats.seasonSubs, lang)} abone ve +${fmtNum(stats.seasonViews, lang)} izlenme. ${episodes.length} uzun bölüm yayınlandı.`
+        : `Source: YouTube Studio, ${fmtDate(stats.asOf, lang)}. The new season started in September 2026; since 1 September, +${fmtNum(stats.seasonSubs, lang)} subscribers and +${fmtNum(stats.seasonViews, lang)} views across ${episodes.length} full episodes.`}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap audience">
+      <div>
+        <h2>{tr ? 'Kitle' : 'Audience'}</h2>
+        <ul class="facts">
+          <li><strong>%{stats.age25to54}</strong> {tr ? '25–54 yaş arası' : 'aged 25–54'}</li>
+          <li><strong>%{stats.topAge.pct}</strong> {tr ? `en büyük grup: ${stats.topAge.range} yaş` : `largest group: ${stats.topAge.range}`}</li>
+          <li><strong>%{stats.male}</strong> {tr ? 'erkek' : 'male'}</li>
+          <li><strong>{stats.topCountries[lang]}</strong></li>
+        </ul>
+        <p class="muted">{tr
+          ? 'Kendi motosikletine, ekipmanına ve eğitimine para harcayan, çoğu uzun yıllardır sürüş yapan yetişkin sürücüler. Bölümlerin çoğunun 20–45 dakika sürmesi ve izlenme süreleri, izleyicinin içerikle ne kadar ilgilendiğini gösteriyor.'
+          : 'Adult riders, many with years of experience, who spend money on their own bikes, gear and training. Most episodes run 20–45 minutes, and watch time shows how engaged viewers are.'}</p>
+      </div>
+      <div>
+        <h3>{tr ? 'Cihaz dağılımı (son 28 gün)' : 'Devices (last 28 days)'}</h3>
+        <div class="bars">
+          {stats.devices.map((d) => (
+            <div class="bar"><span class="lbl">{d[lang]}</span><span class="track"><span class="fill" style={`width:${d.pct}%`}></span></span><span class="pct">%{d.pct}</span></div>
+          ))}
+        </div>
+        <p class="muted small">{tr ? 'İzlenmelerin yaklaşık beşte biri televizyondan: bölümler salonda, büyük ekranda izleniyor.' : 'About a fifth of views come from TV screens: episodes are watched in the living room on the big screen.'}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>{tr ? 'İş birliği biçimleri' : 'Ways to work with us'}</h2>
+      <div class="grid cols-2 pk">
+        {packages.map((p, i) => <div class="card pack"><span class="num">0{i + 1}</span><h3>{p.h}</h3><p>{p.p}</p></div>)}
+      </div>
+      <p class="price"><strong>{tr ? 'Fiyatlandırma:' : 'Pricing:'}</strong> {tr ? 'Her iş birliği markanın hedefine göre planlanır. Fiyat bilgisi için bize yazın.' : 'Every partnership is planned around your goals. Get in touch for pricing.'}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap rules">
+      <div>
+        <h2>{tr ? 'İlkelerimiz' : 'Our principles'}</h2>
+        <ul>{rules.map((r) => <li>{r}</li>)}</ul>
+      </div>
+      <div class="card cta">
+        <h3>{tr ? 'Teklif isteyin' : 'Request a proposal'}</h3>
+        <p>{tr ? 'Markanızı, hedefinizi ve düşündüğünüz zamanlamayı kısaca yazın; size uygun bir öneriyle dönelim.' : 'Tell us briefly about your brand, your goal and your timing, and we\'ll come back with a proposal.'}</p>
+        <a class="btn" href={mail}>{site.email}</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .page-head .btn { margin-top: 10px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .kpi { background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; border-top: 3px solid var(--red); }
+  .kpi strong { display: block; font-family: var(--font-display); font-style: italic; font-weight: 800; font-size: clamp(1.7rem, 3.5vw, 2.4rem); line-height: 1.1; }
+  .kpi span { color: var(--muted); font-size: .9rem; }
+  .src { font-size: .85rem; margin-top: 16px; }
+
+  .audience { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+  .facts { list-style: none; padding: 0; margin: 0 0 18px; }
+  .facts li { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .facts strong { font-family: var(--font-display); font-style: italic; font-size: 1.35rem; margin-right: 8px; }
+  .bars { display: flex; flex-direction: column; gap: 12px; margin: 14px 0; }
+  .bar { display: grid; grid-template-columns: 90px 1fr 44px; gap: 12px; align-items: center; font-size: .92rem; }
+  .track { height: 12px; background: var(--bg-3); border-radius: 6px; overflow: hidden; }
+  .fill { display: block; height: 100%; background: var(--red); border-radius: 6px; }
+  .pct { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .small { font-size: .88rem; }
+
+  .pack { padding: 24px; }
+  .num { font-family: var(--font-display); font-style: italic; font-weight: 800; color: var(--red); font-size: 1.1rem; }
+  .pack h3 { margin: 6px 0 8px; font-size: 1.25rem; font-weight: 800; }
+  .pack p { margin: 0; color: #d2d2d6; }
+  .price { margin-top: 22px; }
+
+  .rules { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: start; }
+  .rules li { margin-bottom: .6em; }
+  .cta { padding: 26px; border-color: var(--red); }
+  .cta .btn { align-self: flex-start; text-transform: none; }
+
+  @media (max-width: 860px) {
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .audience, .rules { grid-template-columns: 1fr; }
+  }
+</style>

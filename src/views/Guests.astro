@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import { guests } from '../data/people';
+import { episodes, ytThumb } from '../data/episodes';
+import { routes, episodePath, ui, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const title = t.nav.guests;
+const desc = lang === 'tr'
+  ? 'Moto 101 konukları: Oytun Yazı, Kuzeyyolcusu Burak İpek, Orkun Olgar, Yosi Mizrahi, Aliye Saygı ve Onur Çakı.'
+  : 'Moto 101 guests: Oytun Yazı, Burak İpek (Kuzeyyolcusu), Orkun Olgar, Yosi Mizrahi, Aliye Saygı and Onur Çakı.';
+const sorted = [...guests].sort((a, b) =>
+  episodes.filter((e) => e.guests.includes(b.slug)).length - episodes.filter((e) => e.guests.includes(a.slug)).length);
+---
+<Base lang={lang} title={title} description={desc} alt={routes.guests} active="guests">
+  <header class="page-head">
+    <div class="wrap">
+      <div class="ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <h1>{title}</h1>
+      <p class="lead">{t.guestsIntro}</p>
+    </div>
+  </header>
+  <section class="section">
+    <div class="wrap list">
+      {sorted.map((g) => {
+        const eps = episodes.filter((e) => e.guests.includes(g.slug));
+        return (
+          <article class="guest card" id={g.slug}>
+            <img src={ytThumb(g.photoFrom)} alt="" loading="lazy" width="640" height="360" />
+            <div class="body">
+              <h2>{g.name}</h2>
+              {g.note && <p class="note">{g.note[lang]}</p>}
+              <p>{g.bio[lang]}</p>
+              <h3>{t.appearedIn}</h3>
+              <ul>
+                {eps.map((e) => <li><a href={episodePath(e.slug, lang)}><b>#{e.no}</b> {e.title[lang]}</a></li>)}
+              </ul>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .list { display: flex; flex-direction: column; gap: 22px; }
+  .guest { flex-direction: row; scroll-margin-top: 100px; }
+  .guest img { width: 42%; aspect-ratio: 16/9; object-fit: cover; flex: 0 0 auto; }
+  .body { padding: 22px 26px; }
+  .body h2 { margin-bottom: .2em; }
+  .note { color: var(--red); font-weight: 600; margin-bottom: .8em; }
+  h3 { font-family: var(--font-display); font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-top: 1.2em; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li a { text-decoration: none; display: block; padding: 4px 0; }
+  li a:hover { color: var(--red); }
+  li b { color: var(--red); margin-right: 6px; }
+  @media (max-width: 760px) { .guest { flex-direction: column; } .guest img { width: 100%; } }
+</style>

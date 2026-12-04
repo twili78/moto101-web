@@ -1,0 +1,41 @@
+---
+import { type Episode, ytThumb, ytWatch, fmtTime, crashLabels } from '../data/episodes';
+import { episodePath, ui, type Lang } from '../i18n';
+interface Props { ep: Episode; lang: Lang; showEpisode?: boolean; seekInPage?: boolean }
+const { ep, lang, showEpisode = true, seekInPage = false } = Astro.props;
+const c = ep.crash!;
+const t = ui[lang];
+---
+<article class="crash card" data-cat={c.category}>
+  {showEpisode && (
+    <a class="thumb" href={episodePath(ep.slug, lang)} tabindex="-1" aria-hidden="true">
+      <img src={ytThumb(ep.id, 'mqdefault')} alt="" loading="lazy" width="320" height="180" />
+      <span class="badge">{ep.no ? `#${ep.no}` : t.special}</span>
+    </a>
+  )}
+  <div class="body">
+    <div class="top">
+      <span class="chip red">{crashLabels[c.category][lang]}</span>
+      {showEpisode && <a class="ep-link" href={episodePath(ep.slug, lang)}>{t.episode} {ep.no}</a>}
+    </div>
+    <h3><span class="k">{t.whatHappened}</span> {c.situation[lang]}</h3>
+    <p class="lesson"><strong>{t.lesson}:</strong> {c.lesson[lang]}</p>
+    {seekInPage
+      ? <a class="go" href={ytWatch(ep.id, c.t)} data-seek={c.t}>▶ {t.jumpToCrash} ({fmtTime(c.t)})</a>
+      : <a class="go" href={ytWatch(ep.id, c.t)} target="_blank" rel="noopener">▶ {t.jumpToCrash} ({fmtTime(c.t)})</a>}
+  </div>
+</article>
+
+<style>
+  .crash { flex-direction: row; }
+  .crash .thumb { flex: 0 0 210px; aspect-ratio: auto; }
+  .body { padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .ep-link { font-size: .85rem; color: var(--muted); }
+  h3 { font-family: var(--font-body); font-style: normal; font-weight: 600; font-size: 1rem; line-height: 1.45; margin: 0; }
+  .k { display: block; font-family: var(--font-display); font-style: italic; font-weight: 800; text-transform: uppercase; font-size: .8rem; color: var(--muted); letter-spacing: .06em; margin-bottom: 2px; }
+  .lesson { margin: 0; font-size: .95rem; color: #dedee2; border-left: 3px solid var(--red); padding-left: 12px; }
+  .go { margin-top: auto; color: var(--red); font-weight: 650; font-size: .92rem; text-decoration: none; }
+  .go:hover { text-decoration: underline; }
+  @media (max-width: 640px) { .crash { flex-direction: column; } .crash .thumb { flex-basis: auto; aspect-ratio: 16/9; } }
+</style>

@@ -1,0 +1,84 @@
+---
+import Base from '../layouts/Base.astro';
+import EpisodeCard from '../components/EpisodeCard.astro';
+import { episodes, topicLabels, type TopicKey } from '../data/episodes';
+import { routes, ui, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const used = [...new Set(episodes.flatMap((e) => e.topics))] as TopicKey[];
+const title = lang === 'tr' ? 'Bütün bölümler' : 'All episodes';
+const desc = lang === 'tr'
+  ? 'Moto 101 bölüm arşivi: kaza analizleri, sürüş tekniği, ekipman, motosiklet seçimi ve uzun yol üzerine bütün bölümler.'
+  : 'The Moto 101 episode archive: crash analysis, riding technique, gear, choosing a bike and touring.';
+---
+<Base lang={lang} title={title} description={desc} alt={routes.episodes} active="episodes">
+  <header class="page-head">
+    <div class="wrap">
+      <div class="ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <h1>{title}</h1>
+      <p class="lead">{t.episodesIntro}</p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="tools" data-filter>
+        <div class="chips" role="group" aria-label={lang === 'tr' ? 'Konuya göre filtrele' : 'Filter by topic'}>
+          <button class="f on" data-topic="">{t.filterAll}</button>
+          {used.map((k) => <button class="f" data-topic={k}>{topicLabels[k][lang]}</button>)}
+        </div>
+        <label class="search">
+          <span class="visually-hidden">{t.search}</span>
+          <input type="search" placeholder={t.search} data-q />
+        </label>
+      </div>
+      <div class="grid cols-3" data-list>
+        {episodes.map((ep) => <EpisodeCard ep={ep} lang={lang} headingLevel="h2" />)}
+      </div>
+      <p class="empty muted" hidden data-empty>{t.noResults}</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .tools { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .f {
+    font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer;
+    padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-2); color: #d6d6d9;
+  }
+  .f:hover { border-color: #66666b; }
+  .f.on { background: var(--red); border-color: var(--red); color: #fff; }
+  .search input {
+    font: inherit; font-size: .95rem; padding: 9px 14px; width: min(320px, 100%);
+    background: var(--bg-2); color: #fff; border: 1px solid var(--line); border-radius: 8px;
+  }
+  .search input:focus { outline: none; border-color: var(--red); }
+  .empty { margin-top: 20px; }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-filter]')!;
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-list] > a')];
+  const q = root.querySelector<HTMLInputElement>('[data-q]')!;
+  const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+  let topic = '';
+  const apply = () => {
+    const term = q.value.trim().toLocaleLowerCase('tr');
+    let shown = 0;
+    cards.forEach((c) => {
+      const ok = (!topic || c.dataset.topics!.split(' ').includes(topic)) && (!term || c.dataset.search!.includes(term));
+      c.hidden = !ok; if (ok) shown++;
+    });
+    empty.hidden = shown > 0;
+  };
+  root.querySelectorAll<HTMLButtonElement>('[data-topic]').forEach((b) =>
+    b.addEventListener('click', () => {
+      topic = b.dataset.topic || '';
+      root.querySelectorAll('.f').forEach((x) => x.classList.toggle('on', x === b));
+      apply();
+    }),
+  );
+  q.addEventListener('input', apply);
+</script>

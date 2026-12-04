@@ -1,0 +1,9 @@
+---
+import View from '../../../views/Episode.astro';
+import { episodes } from '../../../data/episodes';
+export function getStaticPaths() {
+  return episodes.map((ep) => ({ params: { slug: ep.slug }, props: { ep } }));
+}
+const { ep } = Astro.props;
+---
+<View ep={ep} lang="en" />

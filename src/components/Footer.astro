@@ -1,0 +1,48 @@
+---
+import { routes, ui, type Lang } from '../i18n';
+import { site } from '../data/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="wrap cols">
+    <div>
+      <img src="/img/moto101-logo.svg" alt="Moto 101" width="110" height="89" />
+      <p class="muted small">{t.tagline}. {site.schedule[lang]}, YouTube.</p>
+    </div>
+    <nav aria-label="Footer">
+      <a href={routes.episodes[lang]}>{t.nav.episodes}</a>
+      <a href={routes.crashes[lang]}>{t.nav.crashes}</a>
+      <a href={routes.guests[lang]}>{t.nav.guests}</a>
+      <a href={routes.sponsor[lang]}>{t.nav.sponsor}</a>
+      <a href={routes.about[lang]}>{t.nav.about}</a>
+      <a href={routes.contact[lang]}>{t.nav.contact}</a>
+    </nav>
+    <div class="social">
+      <a href={site.youtube} rel="noopener" target="_blank">YouTube</a>
+      <a href={site.instagram} rel="noopener" target="_blank">Instagram</a>
+      <a href={`mailto:${site.email}`}>{site.email}</a>
+    </div>
+  </div>
+  <div class="wrap legal">
+    <span>© {year} Moto 101. {t.rights}</span>
+    <a href={routes.privacy[lang]}>{t.privacy}</a>
+  </div>
+</footer>
+
+<style>
+  .site-footer { border-top: 1px solid var(--line); background: #111112; padding: 48px 0 28px; margin-top: 40px; }
+  .cols { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 32px; }
+  .small { font-size: .92rem; margin-top: 14px; max-width: 34ch; }
+  nav, .social { display: flex; flex-direction: column; gap: 8px; }
+  a { color: #cfcfd3; text-decoration: none; font-size: .95rem; }
+  a:hover { color: #fff; text-decoration: underline; }
+  .legal {
+    display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--line);
+    font-size: .85rem; color: var(--muted);
+  }
+  @media (max-width: 760px) { .cols { grid-template-columns: 1fr 1fr; } .cols > div:first-child { grid-column: 1 / -1; } }
+</style>

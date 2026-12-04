@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+import { routes, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const tr = lang === 'tr';
+const title = tr ? 'İletişim' : 'Contact';
+const desc = tr ? 'Moto 101 ile iletişime geçin: sponsorluk, konuk önerisi, kaza videosu gönderimi ve basın.' : 'Get in touch with Moto 101: sponsorship, guest suggestions, crash footage and press.';
+const m = (subject: string) => `mailto:${site.email}?subject=${encodeURIComponent(subject)}`;
+const topics = tr ? [
+  ['Sponsorluk ve iş birliği', 'Marka iş birlikleri, ürün segmenti, sezon ortaklığı.', 'Moto 101 sponsorluk talebi'],
+  ['Konuk önerisi', 'Moto 101 masasında görmek istediğiniz biri mi var? Kim olduğunu ve neden ilginç olduğunu yazın.', 'Moto 101 konuk önerisi'],
+  ['Kaza videosu gönderin', 'Kendi kamera kaydınızı analiz etmemizi isterseniz videonun bağlantısını gönderin. Görüntünün size ait olduğunu ve yayınlanmasına izin verdiğinizi belirtin; kişi ve plakalar gizlenir.', 'Moto 101 kaza videosu'],
+  ['Basın ve diğer konular', 'Röportaj, etkinlik ve diğer talepler.', 'Moto 101 iletişim'],
+] : [
+  ['Sponsorship and partnerships', 'Brand partnerships, product segments, season deals.', 'Moto 101 sponsorship enquiry'],
+  ['Suggest a guest', 'Someone you\'d like to see at the Moto 101 table? Tell us who and why.', 'Moto 101 guest suggestion'],
+  ['Send us crash footage', 'Want us to analyse your own camera footage? Send a link, confirm the footage is yours and that you agree to it being shown. Faces and plates are blurred.', 'Moto 101 crash footage'],
+  ['Press and other enquiries', 'Interviews, events and anything else.', 'Moto 101 enquiry'],
+];
+---
+<Base lang={lang} title={title} description={desc} alt={routes.contact} active="contact">
+  <header class="page-head">
+    <div class="wrap">
+      <div class="ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <h1>{title}</h1>
+      <p class="lead">{tr ? 'Bütün talepler için tek adres:' : 'One address for everything:'} <a class="mail" href={`mailto:${site.email}`}>{site.email}</a></p>
+    </div>
+  </header>
+  <section class="section">
+    <div class="wrap grid cols-2">
+      {topics.map(([h, p, s]) => (
+        <a class="card topic" href={m(s)}>
+          <h2>{h}</h2>
+          <p>{p}</p>
+          <span class="go">{tr ? 'E-posta yazın' : 'Send an email'} →</span>
+        </a>
+      ))}
+    </div>
+    <div class="wrap social">
+      <a class="btn ghost" href={site.youtube} target="_blank" rel="noopener">YouTube</a>
+      <a class="btn ghost" href={site.instagram} target="_blank" rel="noopener">Instagram</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .mail { color: #fff; font-weight: 650; }
+  .topic { padding: 24px; text-decoration: none; transition: border-color .2s; }
+  .topic:hover { border-color: var(--red); }
+  .topic h2 { font-size: 1.35rem; }
+  .topic p { color: #d2d2d6; }
+  .go { color: var(--red); font-weight: 650; margin-top: auto; }
+  .social { display: flex; gap: 12px; margin-top: 32px; flex-wrap: wrap; }
+</style>

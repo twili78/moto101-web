@@ -1,0 +1,58 @@
+---
+import Base from '../layouts/Base.astro';
+import CrashCard from '../components/CrashCard.astro';
+import { episodes, crashLabels, type CrashKey } from '../data/episodes';
+import { routes, ui, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const list = episodes.filter((e) => e.crash);
+const cats = (Object.keys(crashLabels) as CrashKey[])
+  .map((k) => ({ k, n: list.filter((e) => e.crash!.category === k).length }))
+  .filter((c) => c.n > 0)
+  .sort((a, b) => b.n - a.n);
+const title = lang === 'tr' ? 'Kaza analizleri' : 'Crash analysis';
+const desc = lang === 'tr'
+  ? 'Moto 101 kaza analizi kütüphanesi: kavşak, takip mesafesi, sollama, zemin ve yaya kazaları. Ne oldu, nerede kaçırıldı, nasıl önlenirdi?'
+  : 'The Moto 101 crash analysis library: junctions, following distance, overtaking, surface and pedestrian crashes, broken down by an advanced riding instructor.';
+---
+<Base lang={lang} title={title} description={desc} alt={routes.crashes} active="crashes">
+  <header class="page-head">
+    <div class="wrap">
+      <div class="ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <h1>{title}</h1>
+      <p class="lead">{t.crashIntro}</p>
+    </div>
+  </header>
+  <section class="section">
+    <div class="wrap">
+      <div class="cats" role="group" aria-label={lang === 'tr' ? 'Kaza türüne göre filtrele' : 'Filter by crash type'}>
+        <button class="f on" data-cat="">{t.filterAll} <b>{list.length}</b></button>
+        {cats.map((c) => <button class="f" data-cat={c.k}>{crashLabels[c.k][lang]} <b>{c.n}</b></button>)}
+      </div>
+      <div class="grid cols-2" data-crashes>
+        {list.map((ep) => <CrashCard ep={ep} lang={lang} />)}
+      </div>
+      <p class="disclaimer muted">{lang === 'tr'
+        ? 'Analizler eğitim amaçlıdır; kişileri suçlamak için değil, aynı hataların tekrarlanmaması için yapılır. Kaza görüntüleri yalnızca kendi bölümlerimizin içinde gösterilir.'
+        : 'These breakdowns are for education, not to blame anyone; the aim is that the same mistakes aren\'t repeated. Crash footage is shown only inside our own episodes.'}</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .cats { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
+  .f { font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-2); color: #d6d6d9; }
+  .f b { opacity: .6; font-weight: 600; margin-left: 4px; }
+  .f.on { background: var(--red); border-color: var(--red); color: #fff; }
+  .disclaimer { margin-top: 32px; font-size: .88rem; max-width: 75ch; }
+</style>
+
+<script>
+  const btns = document.querySelectorAll<HTMLButtonElement>('[data-cat]');
+  const cards = document.querySelectorAll<HTMLElement>('[data-crashes] > article');
+  btns.forEach((b) => b.addEventListener('click', () => {
+    btns.forEach((x) => x.classList.toggle('on', x === b));
+    cards.forEach((c) => (c.hidden = !!b.dataset.cat && c.dataset.cat !== b.dataset.cat));
+  }));
+</script>

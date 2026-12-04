@@ -1,0 +1,92 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+import { routes, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const tr = lang === 'tr';
+const title = tr ? 'KVKK aydınlatma metni ve gizlilik' : 'Privacy notice';
+const desc = tr ? 'Moto 101 internet sitesi kişisel verilerin korunması aydınlatma metni.' : 'Privacy notice for the Moto 101 website.';
+const updated = tr ? '5 Aralık 2026' : '5 December 2026';
+---
+<Base lang={lang} title={title} description={desc} alt={routes.privacy}>
+  <header class="page-head">
+    <div class="wrap">
+      <h1>{title}</h1>
+      <p class="muted">{tr ? 'Son güncelleme' : 'Last updated'}: {updated}</p>
+    </div>
+  </header>
+  <section class="section">
+    <div class="wrap prose">
+      {tr ? (
+        <>
+          <p>Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun ("KVKK") 10. maddesi uyarınca, moto101.com.tr internet sitesini ziyaret edenleri ve bizimle iletişime geçenleri bilgilendirmek amacıyla hazırlanmıştır.</p>
+
+          <h2>1. Veri sorumlusu</h2>
+          <p>{site.controller} ("Moto 101"). İletişim: <a href={`mailto:${site.email}`}>{site.email}</a></p>
+
+          <h2>2. Hangi verileri işliyoruz?</h2>
+          <ul>
+            <li><strong>Site ziyareti:</strong> Sitede üyelik, form, reklam çerezi veya ziyaretçi takip aracı kullanılmamaktadır. Siteyi barındıran altyapı sağlayıcısı, sitenin güvenli ve kesintisiz çalışması için IP adresi, tarayıcı bilgisi ve erişim zamanı gibi teknik kayıtları sınırlı bir süre tutar.</li>
+            <li><strong>E-posta ile iletişim:</strong> Bize e-posta gönderdiğinizde adınız, e-posta adresiniz ve mesajınızda paylaştığınız bilgiler.</li>
+            <li><strong>Kaza videosu gönderimi:</strong> Analiz için gönderdiğiniz görüntüler ve bu görüntülerde yer alabilecek kişi, araç ve plaka bilgileri.</li>
+          </ul>
+
+          <h2>3. İşleme amaçları ve hukuki sebepler</h2>
+          <ul>
+            <li>Sitenin güvenli şekilde çalıştırılması: veri sorumlusunun meşru menfaati (KVKK m. 5/2-f).</li>
+            <li>Taleplerinize yanıt verilmesi, sponsorluk ve iş birliği görüşmelerinin yürütülmesi: bir sözleşmenin kurulması veya ifasıyla doğrudan ilgili olması (m. 5/2-c) ve meşru menfaat (m. 5/2-f).</li>
+            <li>Gönderdiğiniz kaza videolarının programda kullanılması: açık rızanız (m. 5/1). Yayın öncesinde üçüncü kişilerin yüzleri ve plakalar gizlenir.</li>
+          </ul>
+
+          <h2>4. YouTube videoları</h2>
+          <p>Sitedeki videolar YouTube (Google) üzerinden yayınlanır. Videolar, siz oynat düğmesine basana kadar yüklenmez; bu nedenle sayfayı açmanız YouTube'a veri aktarmaz. Oynat düğmesine bastığınızda video YouTube'un gelişmiş gizlilik modu (youtube-nocookie.com) ile yüklenir ve bu andan itibaren verileriniz Google tarafından, Google'ın kendi gizlilik politikası kapsamında ve yurt dışındaki sunucularda işlenebilir. YouTube'a yapılan bağlantılar için de aynı durum geçerlidir.</p>
+
+          <h2>5. Aktarım</h2>
+          <p>Kişisel verileriniz; sitenin barındırılması ve e-posta hizmeti için çalıştığımız hizmet sağlayıcılarla ve hukuken yetkili kamu kurumlarıyla, yalnızca yukarıdaki amaçlar için gerekli olduğu ölçüde paylaşılabilir. Bu hizmet sağlayıcıların sunucuları yurt dışında bulunabilir; yurt dışına aktarım KVKK'nın 9. maddesindeki şartlara uygun olarak yapılır.</p>
+
+          <h2>6. Saklama süresi</h2>
+          <p>Teknik kayıtlar barındırma sağlayıcısının politikasında öngörülen kısa süre boyunca, e-posta yazışmaları ise talebin sonuçlanmasından ve ilgili yasal sürelerin dolmasından sonra silinir. Rızanızı geri almanız hâlinde, henüz yayınlanmamış videolarınız kullanılmaz.</p>
+
+          <h2>7. Haklarınız</h2>
+          <p>KVKK'nın 11. maddesi uyarınca; verilerinizin işlenip işlenmediğini öğrenme, işlenmişse bilgi talep etme, işleme amacını ve amaca uygun kullanılıp kullanılmadığını öğrenme, aktarıldığı üçüncü kişileri bilme, eksik veya yanlış işlenmişse düzeltilmesini, şartları oluşmuşsa silinmesini veya yok edilmesini isteme, bu işlemlerin aktarılan üçüncü kişilere bildirilmesini isteme, otomatik sistemlerle analiz sonucu aleyhinize bir sonuç çıkmasına itiraz etme ve kanuna aykırı işleme nedeniyle zarara uğramanız hâlinde zararın giderilmesini talep etme haklarına sahipsiniz.</p>
+          <p>Başvurularınızı <a href={`mailto:${site.email}`}>{site.email}</a> adresine iletebilirsiniz. Başvurular en geç 30 gün içinde ücretsiz olarak sonuçlandırılır.</p>
+        </>
+      ) : (
+        <>
+          <p>This notice explains how personal data is handled when you visit the Moto 101 website or contact us. It is provided under Turkey's Personal Data Protection Law No. 6698 (KVKK).</p>
+
+          <h2>1. Data controller</h2>
+          <p>{site.controller} ("Moto 101"). Contact: <a href={`mailto:${site.email}`}>{site.email}</a></p>
+
+          <h2>2. What we process</h2>
+          <ul>
+            <li><strong>Visiting the site:</strong> the site has no accounts, forms, advertising cookies or visitor tracking. Our hosting provider keeps technical logs such as IP address, browser details and access time for a limited period to keep the site secure and running.</li>
+            <li><strong>Email:</strong> when you email us, your name, email address and whatever you include in the message.</li>
+            <li><strong>Crash footage:</strong> footage you send us for analysis, and any people, vehicles or number plates it may show.</li>
+          </ul>
+
+          <h2>3. Purposes and legal grounds</h2>
+          <ul>
+            <li>Running the site securely: our legitimate interest (KVKK art. 5/2-f).</li>
+            <li>Replying to you and handling sponsorship and partnership discussions: steps towards or performance of a contract (art. 5/2-c) and legitimate interest (art. 5/2-f).</li>
+            <li>Using crash footage you send us in the show: your explicit consent (art. 5/1). Third parties' faces and number plates are blurred before publication.</li>
+          </ul>
+
+          <h2>4. YouTube videos</h2>
+          <p>Videos on this site are hosted on YouTube (Google). They don't load until you press play, so opening a page sends nothing to YouTube. When you press play, the video loads in YouTube's privacy-enhanced mode (youtube-nocookie.com) and from then on Google may process your data under its own privacy policy, on servers outside Turkey. The same applies to links to YouTube.</p>
+
+          <h2>5. Transfers</h2>
+          <p>Personal data may be shared with the providers we use for hosting and email, and with authorities where legally required, only as far as necessary for the purposes above. These providers' servers may be outside Turkey; such transfers are made in line with Article 9 of the KVKK.</p>
+
+          <h2>6. Retention</h2>
+          <p>Technical logs are kept for the short period set by the hosting provider. Emails are deleted once your request is closed and any legal retention periods have passed. If you withdraw consent, footage that hasn't been published yet won't be used.</p>
+
+          <h2>7. Your rights</h2>
+          <p>Under Article 11 of the KVKK you may ask whether your data is processed and request information about it; learn the purpose and whether it is used accordingly; know who it has been shared with; ask for corrections, deletion or destruction; ask that third parties be notified of these; object to an adverse outcome based solely on automated analysis; and claim compensation for damage caused by unlawful processing.</p>
+          <p>Send requests to <a href={`mailto:${site.email}`}>{site.email}</a>. We reply free of charge within 30 days.</p>
+        </>
+      )}
+    </div>
+  </section>
+</Base>

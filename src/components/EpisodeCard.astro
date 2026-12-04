@@ -1,0 +1,38 @@
+---
+import { type Episode, ytThumb, fmtDuration, topicLabels } from '../data/episodes';
+import { personBySlug } from '../data/people';
+import { episodePath, ui, fmtDate, type Lang } from '../i18n';
+interface Props { ep: Episode; lang: Lang; headingLevel?: 'h2' | 'h3' }
+const { ep, lang, headingLevel = 'h3' } = Astro.props;
+const t = ui[lang];
+const H = headingLevel;
+const guests = ep.guests.map((g) => personBySlug(g)?.name).filter(Boolean).join(', ');
+const searchText = [ep.title.tr, ep.title.en, guests, ...ep.topics.map((k) => topicLabels[k][lang])].join(' ').toLocaleLowerCase('tr');
+---
+<a class="card ep" href={episodePath(ep.slug, lang)} data-topics={ep.topics.join(' ')} data-search={searchText}>
+  <div class="thumb">
+    <img src={ytThumb(ep.id, 'hqdefault')} alt="" loading="lazy" width="480" height="270" />
+    <span class="badge">{ep.no ? `#${ep.no}` : t.special}</span>
+    <span class="dur">{fmtDuration(ep.duration, lang)}</span>
+  </div>
+  <div class="body">
+    <H class="title">{ep.title[lang]}</H>
+    <p class="meta">
+      <span>{guests ? `${t.guest}: ${guests}` : t.hostsOnly}</span>
+      <span>{fmtDate(ep.date, lang)}</span>
+    </p>
+    <div class="chips">
+      {ep.crash && <span class="chip red">{lang === 'tr' ? 'Kaza analizi' : 'Crash analysis'}</span>}
+      {ep.topics.map((k) => <span class="chip">{topicLabels[k][lang]}</span>)}
+    </div>
+  </div>
+</a>
+
+<style>
+  .ep { text-decoration: none; transition: border-color .2s, transform .2s; }
+  .ep:hover { border-color: #5a5a5f; transform: translateY(-2px); }
+  .body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .title { font-family: var(--font-body); font-style: normal; font-weight: 650; font-size: 1.05rem; line-height: 1.35; margin: 0; }
+  .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 0; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; }
+</style>
