@@ -56,8 +56,8 @@ export const guests: Person[] = [
   {
     slug: 'orkun-olgar', name: 'Orkun Olgar',
     bio: {
-      tr: 'Kısa mesafede tam ekipman tartışmasını, sosyal medyada örnek olmanın sorumluluğunu ve Afrika yolculuğunda sıcakla mücadeleyi konuştuk.',
-      en: 'We debated full gear for short rides, being a role model on social media, and dealing with heat on his Africa trip.',
+      tr: '30 yıl ve 500 bin kilometrelik sürüş tecrübesiyle iki kez konuğumuz oldu. Kısa mesafede tam ekipman tartışmasını, Afrika yolculuğunda sıcakla mücadeleyi, cesaret ile risk arasındaki çizgiyi ve eğitim mi tecrübe mi sorusunu konuştuk.',
+      en: 'Twice our guest, with 30 years and 500,000 km of riding behind him. We debated full gear for short rides, dealing with heat in Africa, the line between courage and risk, and whether training or experience matters more.',
     },
     photoFrom: 'biKEr8oHXj4',
   },
