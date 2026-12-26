@@ -1,3 +1,5 @@
+import feed from './youtube-feed.json';
+
 // Moto 101 bölüm verileri. Yeni bölüm eklemek için listenin başına bir kayıt ekleyin.
 // Zamanlar saniye cinsindendir (t). YouTube kimliği: youtube.com/watch?v=<id>
 
@@ -30,6 +32,7 @@ export interface Episode {
   chapters: Chapter[];
   crash: Crash | null;
   shorts: string[];       // bölümden kesilen Shorts kimlikleri
+  auto?: boolean;         // YouTube akışından otomatik eklendi, henüz elle tamamlanmadı
 }
 
 export const topicLabels: Record<TopicKey, L> = {
@@ -52,7 +55,7 @@ export const crashLabels: Record<CrashKey, L> = {
 
 const m = (mm: number, ss: number) => mm * 60 + ss;
 
-export const episodes: Episode[] = [
+export const manualEpisodes: Episode[] = [
   {
     id: 'kunAg2qDxAk', no: 14, slug: 'en-riskli-donem-acemilik-mi-ozguven-mi',
     date: '2026-11-29', duration: 'PT44M11S',
@@ -685,6 +688,15 @@ export const episodes: Episode[] = [
   },
 ];
 
+// YouTube akışından otomatik gelen bölümler (scripts/fetch-youtube.mjs yazar).
+// Aynı video elle eklenmişse elle yazılan kayıt kullanılır.
+const manualIds = new Set(manualEpisodes.map((e) => e.id));
+const autoEpisodes = (feed as Episode[]).filter((e) => !manualIds.has(e.id));
+const slugs = new Set(manualEpisodes.map((e) => e.slug));
+for (const e of autoEpisodes) { if (slugs.has(e.slug)) e.slug = `${e.slug}-${e.id.toLowerCase()}`; slugs.add(e.slug); }
+
+export const episodes: Episode[] = [...autoEpisodes, ...manualEpisodes].sort((a, b) => b.date.localeCompare(a.date));
+
 export const numbered = (e: Episode) => (e.no ? `#${e.no}` : '');
 export const ytThumb = (id: string, q: 'maxresdefault' | 'hqdefault' | 'mqdefault' = 'maxresdefault') =>
   `https://i.ytimg.com/vi/${id}/${q}.jpg`;
@@ -695,6 +707,7 @@ export const fmtTime = (s: number) => {
   return `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
 };
 export const fmtDuration = (iso: string, lang: 'tr' | 'en' = 'tr') => {
+  if (!iso) return '';
   const h = /(\d+)H/.exec(iso)?.[1], mm = /(\d+)M/.exec(iso)?.[1] ?? '0';
   const [hu, mu] = lang === 'tr' ? ['sa', 'dk'] : ['h', 'min'];
   return h ? `${h} ${hu} ${mm} ${mu}` : `${mm} ${mu}`;

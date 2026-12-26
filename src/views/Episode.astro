@@ -19,7 +19,8 @@ const related = episodes.filter((e) => e !== ep && e.topics.some((k) => ep.topic
 const more = related.length >= 3 ? related : [...related, ...episodes.filter((e) => e !== ep && !related.includes(e))].slice(0, 3);
 
 const label = ep.no ? `Moto 101 #${ep.no}` : `Moto 101 · ${t.special}`;
-const desc = ep.summary[lang][0].slice(0, 155).replace(/\s+\S*$/, '') + '…';
+const first = ep.summary[lang][0] ?? ep.title[lang];
+const desc = first.length > 155 ? first.slice(0, 155).replace(/\s+\S*$/, '') + '…' : first;
 const alt = { tr: episodePath(ep.slug, 'tr'), en: episodePath(ep.slug, 'en') };
 
 const jsonLd = [
@@ -30,7 +31,7 @@ const jsonLd = [
     description: ep.summary.tr.join(' '),
     thumbnailUrl: [ytThumb(ep.id)],
     uploadDate: `${ep.date}T11:00:00+03:00`,
-    duration: ep.duration,
+    ...(ep.duration && { duration: ep.duration }),
     contentUrl: ytWatch(ep.id),
     embedUrl: `https://www.youtube.com/embed/${ep.id}`,
     inLanguage: 'tr',
@@ -68,7 +69,7 @@ const jsonLd = [
         <h1>{ep.title[lang]}</h1>
         <p class="meta">
           <span>{t.published}: {fmtDate(ep.date, lang)}</span>
-          <span>{t.duration}: {fmtDuration(ep.duration, lang)}</span>
+          {ep.duration && <span>{t.duration}: {fmtDuration(ep.duration, lang)}</span>}
           <span>{guests.length ? `${t.guests}: ${guests.map((g) => g.name).join(', ')}` : t.hostsOnly}</span>
         </p>
       </div>
@@ -79,6 +80,7 @@ const jsonLd = [
         <VideoPlayer id={ep.id} title={ep.title[lang]} lang={lang} />
 
         <div class="summary prose">
+          {ep.auto && lang === 'en' && <p class="muted"><em>This episode's description is available in Turkish only for now.</em></p>}
           {ep.summary[lang].map((p) => <p>{p}</p>)}
         </div>
 

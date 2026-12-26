@@ -13,7 +13,7 @@ const searchText = [ep.title.tr, ep.title.en, guests, ...ep.topics.map((k) => to
   <div class="thumb">
     <img src={ytThumb(ep.id, 'hqdefault')} alt="" loading="lazy" width="480" height="270" />
     <span class="badge">{ep.no ? `#${ep.no}` : t.special}</span>
-    <span class="dur">{fmtDuration(ep.duration, lang)}</span>
+    {ep.duration && <span class="dur">{fmtDuration(ep.duration, lang)}</span>}
   </div>
   <div class="body">
     <H class="title">{ep.title[lang]}</H>

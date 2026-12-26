@@ -47,8 +47,8 @@ const jsonLd = {
       <a class="latest card" href={episodePath(latest.slug, lang)}>
         <div class="thumb">
           <img src={ytThumb(latest.id)} alt="" width="1280" height="720" fetchpriority="high" />
-          <span class="badge">#{latest.no}</span>
-          <span class="dur">{fmtDuration(latest.duration, lang)}</span>
+          <span class="badge">{latest.no ? `#${latest.no}` : t.special}</span>
+          {latest.duration && <span class="dur">{fmtDuration(latest.duration, lang)}</span>}
         </div>
         <div class="latest-body">
           <span class="eyebrow">{t.latest} · {fmtDate(latest.date, lang)}</span>

@@ -1,0 +1,33 @@
+# Her gün YouTube akışını kontrol eder; yeni bölüm varsa siteye ekleyip kaydeder.
+# Kayıt GitHub'a düşünce Vercel siteyi kendiliğinden yeniden yayınlar.
+name: YouTube bölümlerini güncelle
+
+on:
+  schedule:
+    - cron: '17 9 * * *'   # her gün 12:17 (İstanbul)
+  workflow_dispatch:        # Actions sekmesinden elle de çalıştırılabilir
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: YouTube akışını oku
+        run: node scripts/fetch-youtube.mjs
+      - name: Değişiklik varsa kaydet
+        run: |
+          if git diff --quiet -- src/data/youtube-feed.json; then
+            echo "Yeni bölüm yok."
+            exit 0
+          fi
+          git config user.name "Moto 101 bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/youtube-feed.json
+          git commit -m "Yeni YouTube bölümü eklendi (otomatik)"
+          git push
