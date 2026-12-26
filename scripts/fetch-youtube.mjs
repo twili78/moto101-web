@@ -48,7 +48,8 @@ const slugify = (s) =>
 const toSec = (stamp) => stamp.split(':').map(Number).reduce((a, n) => a * 60 + n, 0);
 
 export function toEpisode(v) {
-  const no = Number(v.title.match(/#\s?(\d+)/)?.[1]) || null;
+  // Numara başlıkta yoksa açıklamadaki "17. bölümünde" ifadesinden alınır
+  const no = Number(v.title.match(/#\s?(\d+)/)?.[1] ?? v.description.match(/(\d+)\.\s*bölüm/i)?.[1]) || null;
   const title = v.title
     .replace(/\s*[|·-]\s*Moto\s?101\s*#?\s*\d*\s*$/i, '')
     .replace(/\s*\|\s*Moto\s?101.*$/i, '')
